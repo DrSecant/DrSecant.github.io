@@ -15,6 +15,7 @@ const hintTimer = setTimeout(showClickHint, HINT_DELAY);
 
 function clickLogo(mug) {
     mugClicked = true;
+    mug.removeAttribute('data-tooltip'); // it's been clicked: the cursor's "Click me!" goes too
     clearTimeout(hintTimer);
     hideClickHint();
 
@@ -104,26 +105,97 @@ async function revealName() {
     // The old title has done its job: take it out of the layout so the slot shrinks to fit
     // the name (no leftover gap before the mug). The name drops straight into its final
     // spot; the mug, which has to move over (and re-centre if the line count changed),
-    // glides there from where it was rather than jumping.
+    // hops there from where it was rather than jumping.
     const mug = document.querySelector('.logo');
     const before = mug.getBoundingClientRect();
     swapTitles(oldTitle, newTitle);
     const after = mug.getBoundingClientRect();
     const dx = before.left - after.left, dy = before.top - after.top;
-    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-        mug.animate([
-            { translate: `${dx}px ${dy}px` },
-            { translate: '0 0' },
-        ], { duration: 400, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
-    }
 
-    await newTitle.animate([
+    // The name drops in; the mug's first hop touches down at the same moment it does, so the
+    // two land as one beat. Whatever comes next waits for both to settle
+    const DROP = 650;
+    const TOUCHDOWN = 0.55; // share of the drop at which the name lands
+    const hop = (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)
+        ? hopOver(mug, dx, dy, DROP * TOUCHDOWN)
+        : Promise.resolve();
+
+    const drop = newTitle.animate([
         { translate: '0 -1.2em', scale: '1 1', opacity: 0, easing: EASE_IN_QUAD },
-        { translate: '0 0', scale: '1 1', opacity: 1, offset: 0.55, easing: 'ease-out' },
+        { translate: '0 0', scale: '1 1', opacity: 1, offset: TOUCHDOWN, easing: 'ease-out' },
         { translate: '0 0', scale: '1.05 0.88', offset: 0.68, easing: 'ease-out' },   // landing squash
         { translate: '0 -0.12em', scale: '0.99 1.02', offset: 0.82, easing: EASE_IN_QUAD }, // small bounce
         { translate: '0 0', scale: '1 1', opacity: 1 },
-    ], { duration: 650, fill: 'backwards' }).finished;
+    ], { duration: DROP, fill: 'backwards' }).finished;
+
+    await Promise.all([drop, hop]);
+}
+
+// The mug skips over to its new spot, starting (dx, dy) px away from it: a quick crouch, a
+// hop, a smaller second hop, then a little wobble as it settles. It stretches as it takes
+// off, squashes on each landing and leans into the direction it's travelling. A short move
+// (like the small up/down shift on phones) gets a single hop. Its first landing comes
+// landAt ms from now. Resolves once it has settled.
+function hopOver(mug, dx, dy, landAt) {
+    const distance = Math.hypot(dx, dy);
+    const twoHops = distance > 30;
+    const lean = Math.abs(dx) < 4 ? 0 : -Math.sign(dx); // top of the mug tips toward where it's going
+    const height = Math.min(42, distance * 0.35 + 12);   // first hop's height (px)
+
+    // Timeline (ms): crouch, hop 1, (hop 2), settle
+    const CROUCH = 70;
+    const HOP1 = Math.max(200, landAt - CROUCH);
+    const HOP2 = twoHops ? 190 : 0;
+    const SETTLE = 150;
+    const total = CROUCH + HOP1 + HOP2 + SETTLE;
+    const at = ms => ms / total;
+
+    // where each hop lands, as a share of the way: the first covers most of the distance
+    const land1 = twoHops ? 0.68 : 1;
+    const point = (share, lift = 0) => `${dx * (1 - share)}px ${dy * (1 - share) - lift}px`;
+
+    const t1 = CROUCH, t1Apex = t1 + HOP1 / 2, t2 = t1 + HOP1, t2Apex = t2 + HOP2 / 2, t3 = t2 + HOP2;
+
+    // Path: rise easing out to each apex, fall easing in to each landing, like gravity
+    const path = [
+        { translate: point(0), offset: 0 },
+        { translate: point(0), offset: at(t1), easing: EASE_OUT_QUAD },
+        { translate: point(land1 / 2, height), offset: at(t1Apex), easing: EASE_IN_QUAD },
+        { translate: point(land1), offset: at(t2) },
+    ];
+    if (twoHops) {
+        path[path.length - 1].easing = EASE_OUT_QUAD;
+        path.push(
+            { translate: point((land1 + 1) / 2, height * 0.4), offset: at(t2Apex), easing: EASE_IN_QUAD },
+            { translate: point(1), offset: at(t3) },
+        );
+    }
+    path.push({ translate: '0 0', offset: 1 });
+
+    // Body: squash and stretch from its base, plus the lean and the final wobble
+    const body = [
+        { scale: '1 1', rotate: '0deg', offset: 0 },
+        { scale: '1.1 0.88', rotate: `${lean * -3}deg`, offset: at(t1) },             // crouch
+        { scale: '0.92 1.1', rotate: `${lean * 8}deg`, offset: at(t1 + 60) },         // stretch on take-off
+        { scale: '1 1', rotate: `${lean * 8}deg`, offset: at(t1Apex) },
+        { scale: '1.14 0.86', rotate: '0deg', offset: at(t2) },                        // land
+    ];
+    if (twoHops) {
+        body.push(
+            { scale: '0.96 1.05', rotate: `${lean * 5}deg`, offset: at(t2 + 50) },
+            { scale: '1 1', rotate: `${lean * 5}deg`, offset: at(t2Apex) },
+            { scale: '1.08 0.92', rotate: '0deg', offset: at(t3) },                    // smaller landing
+        );
+    }
+    body.push(
+        { scale: '0.98 1.02', rotate: `${lean * -3}deg`, offset: at(t3 + SETTLE * 0.45) }, // wobble
+        { scale: '1 1', rotate: '0deg', offset: 1 },
+    );
+
+    // (easing per keyframe, so the body's poses line up with the path's timeline)
+    mug.animate(path, total);
+    return mug.animate(body.map(frame => ({ ...frame, transformOrigin: '50% 100%', easing: 'ease-in-out' })), total)
+        .finished.catch(() => {}); // (cancelled: carry on anyway)
 }
 
 // Slot machine: every reel starts spinning at once, then they stop one after another

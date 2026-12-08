@@ -4,8 +4,10 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Joseph Pellegrino</title>
 	<link rel="stylesheet" href="style.css" type="text/css">
+	<link rel="stylesheet" href="cursor.css" type="text/css">
 	<link rel="icon" type="image/x-icon" href="./assets/Logo-Filled.ico">
 	<script src="index.js"></script>
+	<script src="cursor.js"></script>
 </head>
 
 <body>
@@ -18,7 +20,7 @@
 				<span class="title-text is-hidden">Joseph Pellegrino</span>
 			</h1>
 			<!-- A real button, so keyboard and screen-reader users can trigger the reveal too -->
-			<button type="button" class="logo" aria-label="Meet Joe" onclick="clickLogo(this)"></button>
+			<button type="button" class="logo" aria-label="Meet Joe" data-tooltip="Click me!" onclick="clickLogo(this)"></button>
 			<!-- Nudge shown if the mug hasn't been clicked 10s after load (decorative: the button is already labelled) -->
 			<div class="click-hint" aria-hidden="true">
 				<span class="click-hint-text">Click me!</span>
@@ -41,10 +43,11 @@
 	</section>
 	<!-- Sits at the bottom of the first screen; hidden until the mug's reveal finishes -->
 	<nav class="sticky-bar is-hidden">
-		<a href="#info">Info</a>
-		<a href="#history">History</a>
-		<a href="#projects">Projects</a>
-		<a href="#contact">Contact</a>
+		<!-- data-tooltip: text shown in the custom cursor's pill while hovering (placeholder copy) -->
+		<a href="#info" data-tooltip="Who I am">Info</a>
+		<a href="#history" data-tooltip="Where I've been">History</a>
+		<a href="#projects" data-tooltip="What I've made">Projects</a>
+		<a href="#contact" data-tooltip="Say hi">Contact</a>
 	</nav>
 	<section id="info" class="page">
 		test1
@@ -58,5 +61,17 @@
 	<section id="contact" class="page">
 		test4
 	</section>
+	<!-- Custom cursor (mouse only; see index.js):
+	     a pointer whose base has a shallow notch (26% deep, sides opening at 127°) and rounded
+	     corners, drawn along +x then rotated 45° so it points up-left; the tip is the click point.
+	     The ball is a circle of radius 8.5 centred 27.55 along that axis, exactly 3.5 units clear
+	     of the notch's sides. It's an HTML element (not part of the SVG) so it can stretch
+	     sideways into a level pill that holds tooltip text. -->
+	<div class="cursor" aria-hidden="true">
+		<svg class="cursor-pointer" width="40" height="40" viewBox="0 0 40 40">
+			<path class="cursor-arrow" transform="rotate(45)" d="M1.77 -0.93 L16.88 -8.83 Q19.1 -9.99 17.99 -7.75 L15.36 -2.44 A5.5 5.5 0 0 0 15.36 2.44 L17.99 7.75 Q19.1 9.99 16.88 8.83 L1.77 0.93 Q0 0 1.77 -0.93 Z" />
+		</svg>
+		<div class="cursor-ball"><span class="cursor-label"></span></div>
+	</div>
 </body>
 </html>

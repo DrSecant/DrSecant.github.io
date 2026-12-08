@@ -1,0 +1,124 @@
+/* ---------- Custom cursor ----------
+   Markup: the .cursor block at the end of index.html. Behaviour: cursor.js.
+   Colours come from the variables in style.css. */
+
+/* Only once index.js confirms a real mouse: touch screens keep their normal behaviour,
+   and if the script never runs the system cursor stays */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+    cursor: none !important;
+}
+
+.cursor {
+    /* Resize the whole cursor (triangle, ball, gap and outline together) with this one value */
+    --cursor-scale: 1.25;
+
+    --cursor-colour: var(--color-primary);
+    --cursor-outline: var(--color-bg-primary); /* light edge so it stays visible over purple */
+
+    /* The triangle is drawn in the SVG in index.html (see the notes there).
+       Rounding the tip leaves its point 0.886 units back along the axis (0.627 across and
+       0.627 down). Shift the drawing up-left by that much so the rounded tip still sits
+       exactly on the click point */
+    --tip-inset: calc(0.627px * var(--cursor-scale));
+
+    /* Which way the triangle's body points from its tip, measured clockwise from "right":
+       45deg is the usual down-right body, so the tip points up-left. Triangle and ball both
+       turn around the tip with it, so the tip never leaves the click point (cursor.js
+       changes it) */
+    --cursor-angle: 45deg;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    pointer-events: none; /* clicks go straight through to the page */
+    visibility: hidden;
+}
+
+.cursor.is-visible {
+    visibility: visible;
+}
+
+/* The SVG's viewBox is 40×40 units; drawing it larger scales both shapes and their outlines */
+.cursor-pointer {
+    position: absolute;
+    top: calc(-1 * var(--tip-inset));
+    left: calc(-1 * var(--tip-inset)); /* the triangle's rounded tip sits exactly on the pointer */
+    width: calc(40px * var(--cursor-scale));
+    height: calc(40px * var(--cursor-scale));
+    overflow: visible;
+    /* turn around the rounded tip, which is the click point; the drawing itself is at 45deg */
+    transform-origin: var(--tip-inset) var(--tip-inset);
+    rotate: calc(var(--cursor-angle) - 45deg);
+}
+
+.cursor-pointer path {
+    fill: var(--cursor-colour);
+    stroke: var(--cursor-outline);
+    stroke-width: 3;            /* half sits under the fill: a 1.5px outline at scale 1 */
+    stroke-linejoin: round;
+    paint-order: stroke fill;
+}
+
+/* The ball: a circle that stretches sideways into a pill when it's showing a tooltip.
+   Its round end sits on the triangle's axis and swings round the tip with it
+   (--cursor-angle). The pill grows away from the triangle: to the right normally, to the
+   left when cursor.js has swung the cursor round at the right edge of the screen
+   (--pill-flip, 0 → 1 as it swings). It leans with the triangle while the mouse moves
+   (--cursor-lean), pivoting on that round end, so the two move as one piece, and it's level
+   whenever the cursor is at rest. cursor.js sets its width to fit the text */
+.cursor-ball {
+    --ball-size: calc(17px * var(--cursor-scale));
+    /* Centre 27.55 units along the axis from the sharp tip: 26.664 from the rounded tip */
+    --ball-distance: calc(26.664px * var(--cursor-scale));
+
+    /* top-left corner placed on the round end's centre, then pulled back by translate */
+    position: absolute;
+    top: calc(var(--ball-distance) * sin(var(--cursor-angle)) - var(--ball-size) / 2);
+    left: calc(var(--ball-distance) * cos(var(--cursor-angle)));
+    /* the round end's centre is half a ball in from the left, or from the right when flipped.
+       % is the pill's own width, so this keeps up as the width animates */
+    translate: calc(-1 * var(--pill-flip, 0) * (100% - var(--ball-size)) - var(--ball-size) / 2) 0;
+    transform-origin: calc(var(--ball-size) / 2 + var(--pill-flip, 0) * (100% - var(--ball-size))) 50%;
+    rotate: var(--cursor-lean, 0deg);
+    width: var(--ball-size);
+    height: var(--ball-size);
+    border-radius: calc(var(--ball-size) / 2);
+    background-color: var(--cursor-colour);
+    box-shadow: 0 0 0 calc(1.5px * var(--cursor-scale)) var(--cursor-outline);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    /* only the width animates here; position and lean are driven frame by frame from
+       cursor.js, so the ball keeps pace with the triangle */
+    transition: width 0.22s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.cursor-label {
+    flex: none; /* keep its natural width so cursor.js can measure it */
+    padding: 0 calc(var(--ball-size) * 0.45);
+    color: var(--cursor-outline);
+    font-size: calc(0.6rem * var(--cursor-scale));
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.1s ease-out;
+}
+
+/* Text fades in once the pill has started opening, and out straight away when it closes */
+.cursor.has-label .cursor-label {
+    opacity: 1;
+    transition-delay: 0.08s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cursor-ball,
+    .cursor-label {
+        transition: none;
+    }
+}
