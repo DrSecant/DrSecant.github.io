@@ -19,6 +19,16 @@
 			</h1>
 			<!-- A real button, so keyboard and screen-reader users can trigger the reveal too -->
 			<button type="button" class="logo" aria-label="Meet Joe" onclick="clickLogo(this)"></button>
+			<!-- Nudge shown if the mug hasn't been clicked 10s after load (decorative: the button is already labelled) -->
+			<div class="click-hint" aria-hidden="true">
+				<span class="click-hint-text">Click me!</span>
+				<svg class="click-hint-arrow" viewBox="0 0 100 80" fill="none" stroke="currentColor"
+					stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+					<!-- pathLength="1" lets the script "draw" each stroke without measuring it -->
+					<path class="click-hint-curl" pathLength="1" d="M10 8 C 40 0, 62 18, 47 34 C 34 47, 18 31, 35 22 C 55 12, 80 40, 82 72" />
+					<path class="click-hint-head" pathLength="1" d="M74 63 L82 73 L89 62" />
+				</svg>
+			</div>
 			<p class="descriptors is-hidden">
 				<!-- Each descriptor is a slot-machine window; its text is the reel that spins inside it -->
 				<span class="descriptor"><span class="descriptor-text">Software Engineer</span></span>

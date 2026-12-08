@@ -11,6 +11,9 @@
     --title-size: clamp(2.25rem, 8vw, 7rem);
     --mug-size: clamp(4.5rem, 14vw, 7rem);
     --descriptor-size: clamp(1rem, 2.2vw, 1.75rem);
+
+    /* Sideways nudge for the mug (set for the stacked phone layout below) */
+    --mug-nudge: 0px;
 }
 
 *, *::before, *::after {
@@ -38,6 +41,49 @@ body {
     align-items: center;
     justify-content: center;
     column-gap: clamp(0.75rem, 2vw, 1.5rem);
+    position: relative; /* lets the click hint position itself against the mug's grid cell */
+}
+
+/* "Click me!" nudge: sits above and to the left of the mug, arrow curling down into it.
+   Absolutely positioned inside the mug's grid area, and sized from the mug so it scales with it */
+.click-hint {
+    grid-area: logo;
+    position: absolute;
+    /* measured from the mug's centre (it's centred in its cell in both layouts), so the
+       arrow lands in the same spot whether the mug sits beside the title or above it */
+    right: calc(50% - var(--mug-size) * 0.1 - var(--mug-nudge));
+    bottom: calc(50% + var(--mug-size) * 0.56); /* arrow tip stops just above the rim */
+    /* text on the left, arrow beginning right beside it */
+    display: flex;
+    align-items: flex-start;
+    color: var(--color-secondary);
+    pointer-events: none; /* never gets in the way of clicking the mug */
+    visibility: hidden;
+}
+
+.click-hint.is-shown {
+    visibility: visible;
+}
+
+.click-hint-text {
+    display: inline-block;
+    font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
+    font-size: calc(var(--mug-size) * 0.22);
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    rotate: -8deg;
+    transform-origin: 100% 50%; /* tilt around the end next to the arrow, so that end stays level with the arrow's start */
+    margin-right: calc(var(--mug-size) * 0.04);
+    /* centre the text on the arrow's starting point (8/80 of the arrow's height) */
+    margin-top: calc(var(--mug-size) * 1.05 * 0.8 * 0.1 - 0.5em);
+}
+
+.click-hint-arrow {
+    display: block;
+    flex: none;
+    width: calc(var(--mug-size) * 1.05);
+    overflow: visible;
 }
 
 .title {
@@ -68,6 +114,10 @@ body {
 
 .logo {
     grid-area: logo;
+    justify-self: center;
+    position: relative;
+    left: var(--mug-nudge);
+    z-index: 2; /* in flight it passes in front of the title and descriptors, never behind */
     display: inline-block;
     height: var(--mug-size);
     width: var(--mug-size);
@@ -131,6 +181,28 @@ body {
 
     .separator {
         display: none;
+    }
+}
+
+/* Phones: side by side, a wrapped title leaves its column wider than its lines, which
+   opens a gap before the mug and pushes it to the edge. Stack instead: title on top with
+   the full width to itself, descriptors directly under it, mug below. Until the reveal the
+   descriptors' row is empty, which leaves the "Click me!" hint room above the mug */
+@media (max-width: 540px) {
+    :root {
+        /* The handle takes up the right fifth of the artwork, so centring the whole image
+           leaves the cup itself left of centre. Shift it so the cup sits on the centre line */
+        --mug-nudge: calc(var(--mug-size) * 0.105);
+    }
+
+    .header {
+        grid-template-columns: auto;
+        grid-template-areas:
+            "title"
+            "descriptors"
+            "logo";
+        justify-items: center;
+        row-gap: 0.75rem;
     }
 }
 

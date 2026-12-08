@@ -8,7 +8,16 @@ let revealed = false;
 // Checked at click time, so it follows the visitor's current system setting
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// "Click me!" nudge: appears if the mug still hasn't been clicked this long after the page loads
+const HINT_DELAY = 5000;
+let mugClicked = false;
+const hintTimer = setTimeout(showClickHint, HINT_DELAY);
+
 function clickLogo(mug) {
+    mugClicked = true;
+    clearTimeout(hintTimer);
+    hideClickHint();
+
     if (reducedMotion.matches) {
         // No launch, no reels: the same reveal as a short series of fades
         if (!revealed) {
@@ -73,6 +82,14 @@ function launchMug(mug) {
     return { landed: flight.finished, settled: squash.finished };
 }
 
+// Before the reveal both titles share one slot as wide as the wider one, so the mug can't
+// shift while they swap. After the swap the old title is removed for good, and the slot
+// fits the name alone.
+function swapTitles(oldTitle, newTitle) {
+    oldTitle.remove();
+    newTitle.classList.remove('is-hidden');
+}
+
 // The mug's impact jolts the old title down and out, then the name drops in from above
 // and lands with its own little squash and bounce.
 async function revealName() {
@@ -84,18 +101,20 @@ async function revealName() {
         { translate: '0 0.6em', scale: '1 1', opacity: 0 },
     ], { duration: 260 }).finished;
 
-    // The new title may take a different number of lines; the mug re-centres on it,
-    // so glide it from where it was rather than letting it jump
+    // The old title has done its job: take it out of the layout so the slot shrinks to fit
+    // the name (no leftover gap before the mug). The name drops straight into its final
+    // spot; the mug, which has to move over (and re-centre if the line count changed),
+    // glides there from where it was rather than jumping.
     const mug = document.querySelector('.logo');
-    const mugTopBefore = mug.getBoundingClientRect().top;
-    oldTitle.classList.add('is-hidden');
-    newTitle.classList.remove('is-hidden');
-    const shift = mugTopBefore - mug.getBoundingClientRect().top;
-    if (Math.abs(shift) > 0.5) {
+    const before = mug.getBoundingClientRect();
+    swapTitles(oldTitle, newTitle);
+    const after = mug.getBoundingClientRect();
+    const dx = before.left - after.left, dy = before.top - after.top;
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
         mug.animate([
-            { translate: `0 ${shift}px` },
+            { translate: `${dx}px ${dy}px` },
             { translate: '0 0' },
-        ], { duration: 350, easing: 'ease-out' });
+        ], { duration: 400, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
     }
 
     await newTitle.animate([
@@ -194,8 +213,7 @@ async function revealCalmly() {
         el.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-out' }).finished;
 
     await fade(oldTitle, 1, 0, 200);
-    oldTitle.classList.add('is-hidden');
-    newTitle.classList.remove('is-hidden');
+    swapTitles(oldTitle, newTitle);
     await fade(newTitle, 0, 1, 350);
 
     descriptors.classList.remove('is-hidden');
@@ -203,4 +221,55 @@ async function revealCalmly() {
 
     nav.classList.remove('is-hidden');
     await fade(nav, 0, 1, 400);
+}
+
+// The text writes itself in, the arrow draws itself from the text down to the mug, and the
+// arrowhead flicks on; then it stays put until the mug is clicked.
+function showClickHint() {
+    if (mugClicked) return;
+    const hint = document.querySelector('.click-hint');
+    const text = hint.querySelector('.click-hint-text');
+    const curl = hint.querySelector('.click-hint-curl');
+    const head = hint.querySelector('.click-hint-head');
+
+    hint.classList.add('is-shown');
+
+    if (reducedMotion.matches) {
+        // Nothing writes or draws: the finished hint just fades in
+        hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+        return;
+    }
+
+    // Each stroke has pathLength="1", so a dash of 1 offset by 1 is "not drawn yet".
+    // At exactly that offset the next dash starts right on the path's end, and with round
+    // line caps that zero-length dash shows up as a dot at the tip, so the stroke is also kept
+    // transparent until the instant it starts drawing.
+    const draw = (path, duration, delay) => path.animate([
+        { strokeDasharray: 1, strokeDashoffset: 1, opacity: 0 },
+        { strokeDasharray: 1, strokeDashoffset: 0.999, opacity: 1, offset: 0.001 },
+        { strokeDasharray: 1, strokeDashoffset: 0, opacity: 1 },
+    ], { duration, delay, easing: 'ease-in-out', fill: 'backwards' }).finished;
+
+    // "Written" left to right: a clip edge sweeps across the text like a pen, then the arrow
+    // carries on from where the text ends. The clip reaches a little past the text box on
+    // every side so the handwriting font's loops and overhangs aren't cut off.
+    const WRITE = 650, CURL = 700, HEAD = 180;
+    text.animate([
+        { clipPath: 'inset(-25% 100% -25% -10%)' },
+        { clipPath: 'inset(-25% -10% -25% -10%)' },
+    ], { duration: WRITE, easing: 'cubic-bezier(0.4, 0.1, 0.6, 0.9)', fill: 'backwards' });
+    draw(curl, CURL, WRITE).catch(() => {}); // cancelled if the mug is clicked mid-draw
+    draw(head, HEAD, WRITE + CURL).catch(() => {});
+}
+
+// Quick fade-out (if it's showing at all), then tidy up every hint animation
+function hideClickHint() {
+    const hint = document.querySelector('.click-hint');
+    if (!hint.classList.contains('is-shown')) return;
+
+    hint.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-out' })
+        .finished.then(() => {
+            hint.classList.remove('is-shown');
+            hint.getAnimations({ subtree: true }).forEach(a => a.cancel());
+        });
 }
