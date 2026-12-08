@@ -1,19 +1,36 @@
 <html>
 <head>
 	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Joseph Pellegrino</title>
 	<link rel="stylesheet" href="style.css" type="text/css">
+	<link rel="icon" type="image/x-icon" href="./assets/Logo-Filled.ico">
 	<script src="index.js"></script>
 </head>
 
 <body>
 	<section class="page">
-		<span class="header">
-			<h1>Have you met Joe?</h1>
-			<i class="logo" onclick="clickLogo(this)"></i>
-		</span>
+		<div class="header">
+			<!-- Both titles share one grid cell, so the slot is always as wide as the wider one
+			     and the mug doesn't shift when they swap -->
+			<h1 class="title">
+				<span class="title-text">Have you met Joe?</span>
+				<span class="title-text is-hidden">Joseph Pellegrino</span>
+			</h1>
+			<!-- A real button, so keyboard and screen-reader users can trigger the reveal too -->
+			<button type="button" class="logo" aria-label="Meet Joe" onclick="clickLogo(this)"></button>
+			<p class="descriptors is-hidden">
+				<!-- Each descriptor is a slot-machine window; its text is the reel that spins inside it -->
+				<span class="descriptor"><span class="descriptor-text">Software Engineer</span></span>
+				<span class="separator" aria-hidden="true">✦</span>
+				<span class="descriptor"><span class="descriptor-text">Designer</span></span>
+				<span class="separator" aria-hidden="true">✦</span>
+				<span class="descriptor"><span class="descriptor-text">TTRPG Enthusiast</span></span>
+			</p>
+		</div>
 	</section>
-	<nav class="sticky-bar">
+	<!-- Sits at the bottom of the first screen; hidden until the mug's reveal finishes -->
+	<nav class="sticky-bar is-hidden">
 		<a href="#info">Info</a>
 		<a href="#history">History</a>
 		<a href="#projects">Projects</a>
