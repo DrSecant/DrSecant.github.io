@@ -3,7 +3,8 @@
 const EASE_OUT_QUAD = 'cubic-bezier(0.5, 1, 0.89, 1)';
 const EASE_IN_QUAD = 'cubic-bezier(0.11, 0, 0.5, 0)';
 
-let revealed = false;
+let revealed = false;    // the first launch has landed and set the reveal going
+let revealDone = false;  // ...and the reveal has finished (later clicks misfire)
 
 // Checked at click time, so it follows the visitor's current system setting
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -28,16 +29,48 @@ function clickLogo(mug) {
         return;
     }
 
-    if (mug.classList.contains('clicked')) return; // already airborne
+    if (mug.classList.contains('clicked')) return; // already in the air
+    if (revealed && !revealDone) return;           // let the reveal finish first
     mug.classList.add('clicked');
+
+    // It only gets one real launch; after that it just sputters
+    if (revealed) {
+        misfire(mug).then(() => mug.classList.remove('clicked'));
+        return;
+    }
 
     const { landed, settled } = launchMug(mug);
     landed.then(() => {
-        if (revealed) return; // the reveal only plays on the first landing
         revealed = true;
-        revealName().then(revealDescriptors).then(revealNav);
+        revealName().then(revealDescriptors).then(revealNav).then(() => { revealDone = true; });
     });
     settled.then(() => mug.classList.remove('clicked'));
+}
+
+// A dud launch: the mug crouches like it's about to blast off, sputters, manages a feeble
+// little pop (a fifth of its height), and drops back with a small squash and a sheepish
+// wobble. Resolves once it's settled.
+function misfire(mug) {
+    const pop = mug.offsetHeight * 0.2;
+    const CROUCH = 110, SPUTTER = 120, UP = 110, DOWN = 110, SETTLE = 200;
+    const total = CROUCH + SPUTTER + UP + DOWN + SETTLE;
+    const at = ms => ms / total;
+    const sputterAt = step => at(CROUCH + (SPUTTER * step) / 4);
+    const top = CROUCH + SPUTTER + UP, land = top + DOWN;
+
+    return mug.animate([
+        { translate: '0 0', scale: '1 1', rotate: '0deg', offset: 0, easing: 'ease-out' },
+        { translate: '0 0', scale: '1.12 0.86', rotate: '0deg', offset: at(CROUCH) },                    // winds up...
+        { translate: '-2px 0', scale: '1.13 0.85', rotate: '-3deg', offset: sputterAt(1) },              // ...sputters...
+        { translate: '2px 0', scale: '1.1 0.88', rotate: '3deg', offset: sputterAt(2) },
+        { translate: '-1px 0', scale: '1.13 0.85', rotate: '-2deg', offset: sputterAt(3), easing: EASE_OUT_QUAD },
+        { translate: '0 0', scale: '0.95 1.07', rotate: '0deg', offset: at(CROUCH + SPUTTER) },          // ...and pops
+        { translate: `0 ${-pop}px`, scale: '1 1', rotate: '-4deg', offset: at(top), easing: EASE_IN_QUAD },
+        { translate: '0 0', scale: '1.1 0.9', rotate: '0deg', offset: at(land), easing: 'ease-out' },    // plop
+        { translate: '0 0', scale: '0.98 1.02', rotate: '3deg', offset: at(land + SETTLE * 0.4), easing: 'ease-in-out' },
+        { translate: '0 0', scale: '1 1', rotate: '-1.5deg', offset: at(land + SETTLE * 0.75), easing: 'ease-in-out' },
+        { translate: '0 0', scale: '1 1', rotate: '0deg', offset: 1 },
+    ], total).finished.catch(() => {});
 }
 
 // Crouch, shoot up off the top of the screen, fall back under gravity, squash on landing.
@@ -300,6 +333,7 @@ async function revealCalmly() {
 function revealInstantly() {
     if (revealed) return;
     revealed = true;
+    revealDone = true;
     mugClicked = true;
     clearTimeout(hintTimer);
     document.querySelector('.logo').removeAttribute('data-tooltip');
