@@ -20,7 +20,12 @@
     box-sizing: border-box;
 }
 
+/* The page never scrolls as a whole: it's one screen of pages above the nav bar */
 body {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     margin: 0;
     background-color: var(--color-bg-primary);
     color: var(--color-primary);
@@ -249,29 +254,182 @@ body {
     }
 }
 
+/* All the pages share one screen-sized space; pages.js marks the one showing as current.
+   overflow: clip (not hidden) also stops the browser scrolling it to reach a #link */
+.pages {
+    position: relative;
+    flex: 1;
+    overflow: clip;
+    touch-action: pan-y pinch-zoom; /* sideways swipes are ours (pages.js); scrolling and zooming still work */
+}
+
 .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto; /* a page with more than fits scrolls on its own */
+    overflow-x: hidden; /* but never sideways, even while its content slides out past the edge */
+    display: flex;
+    justify-content: center;
+    align-items: safe center; /* (safe: a page taller than the screen starts at its top) */
+    padding-inline: 1rem;
+}
+
+/* (a page that's sliding away stays visible until it's gone) */
+.page:not(.is-current, .is-leaving) {
+    visibility: hidden;
+}
+
+/* Focus lands on a page (or its heading) when you change pages from inside one; it's only
+   there for the keyboard's sake, so it doesn't need a ring */
+.page [tabindex="-1"]:focus,
+.page[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* There for screen readers only */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Page navigation (the bar along the bottom) ----------
+   ← [ Page name ˄ ] →, centred. The name opens a list of every page, popping up above it */
+.page-nav {
+    flex: none;
+    height: var(--nav-height);
+    min-height: 4rem;
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: calc(100svh - var(--nav-height));
+    gap: clamp(0.75rem, 4vw, 2.5rem);
     padding-inline: 1rem;
+    position: relative;
+    z-index: 3; /* the open list sits over the page above */
 }
 
-.sticky-bar {
-    height: var(--nav-height);
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
-    align-items: center;
-    gap: 0 1rem;
-    padding-inline: 1rem;
+.page-nav :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 3px;
 }
 
-.sticky-bar a {
-    display: inline-block; /* so each link can slide on its own when revealed */
+/* Round ← and → buttons */
+.nav-arrow {
+    display: grid;
+    place-items: center;
+    width: clamp(2.75rem, 6vw, 3.5rem);
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
     color: var(--color-secondary);
+    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.15s, color 0.15s;
+}
+
+.nav-arrow svg {
+    width: 55%;
+}
+
+.nav-arrow:is(:hover, :focus-visible) {
+    background-color: var(--color-secondary);
+    color: var(--color-bg-primary);
+}
+
+.nav-arrow:active {
+    scale: 0.9;
+}
+
+.nav-menu {
+    position: relative;
+}
+
+/* The current page's name; opens the list */
+.nav-current {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.25em 0.5em 0.25em 0.75em;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-primary);
+    font: inherit;
+    font-size: clamp(1.2rem, 3.5vw, 2rem);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.nav-current:is(:hover, :focus-visible, [aria-expanded="true"]) {
+    background-color: color-mix(in srgb, var(--color-secondary) 18%, transparent);
+}
+
+.nav-current-chevron {
+    width: 0.8em;
+    color: var(--color-secondary);
+    transition: rotate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.nav-current[aria-expanded="true"] .nav-current-chevron {
+    rotate: 180deg;
+}
+
+/* The list of pages: a dark card that pops up from the button (animated in pages.js) */
+.nav-list {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 50%;
+    translate: -50% 0;
+    transform-origin: 50% 100%;
+    min-width: max(100%, 10rem);
+    margin: 0;
+    padding: 0.4rem;
+    list-style: none;
+    border-radius: 1rem;
+    background-color: var(--color-primary);
+    box-shadow: 0 0.5rem 1.5rem rgb(74 48 109 / 0.3);
+}
+
+.nav-list[hidden] {
+    display: none;
+}
+
+.nav-list a {
+    display: block;
+    padding: 0.45em 1em;
+    border-radius: 0.6rem;
+    color: var(--color-bg-primary);
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
     text-decoration: none;
-    font-size: clamp(1.1rem, 4vw, 3rem); /* 3rem on desktop, all four fit on a phone */
+    white-space: nowrap;
+}
+
+.nav-list a:is(:hover, :focus-visible) {
+    background-color: var(--color-secondary);
+    outline-offset: -3px;
+    outline-color: var(--color-bg-primary);
+}
+
+/* the page you're on: bold, with a small marker */
+.nav-list a[aria-current="page"] {
+    font-weight: 700;
+}
+
+.nav-list a[aria-current="page"]::before {
+    content: "✦ ";
+    color: var(--color-secondary);
+}
+
+.nav-list a[aria-current="page"]:is(:hover, :focus-visible)::before {
+    color: var(--color-bg-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-arrow,
+    .nav-current-chevron {
+        transition: none;
+    }
 }

@@ -257,15 +257,15 @@ function revealDescriptors() {
     return Promise.all([...spins, ...grows]);
 }
 
-// The links rise up from below the bottom of the screen one after another, overshoot a
-// little and settle, like they were bumped up by the landing.
+// The bar's pieces (←, the page name, →) rise up from below the bottom of the screen one
+// after another, overshoot a little and settle, like they were bumped up by the landing.
 function revealNav() {
-    const nav = document.querySelector('.sticky-bar');
-    const links = [...nav.querySelectorAll('a')];
+    const nav = document.querySelector('.page-nav');
+    const pieces = [...nav.children];
 
     nav.classList.remove('is-hidden');
 
-    return Promise.all(links.map((link, i) => link.animate([
+    return Promise.all(pieces.map((piece, i) => piece.animate([
         { translate: '0 150%', opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
         { translate: '0 -12%', opacity: 1, offset: 0.7, easing: 'ease-in-out' },
         { translate: '0 0', opacity: 1 },
@@ -280,7 +280,7 @@ function revealNav() {
 async function revealCalmly() {
     const [oldTitle, newTitle] = document.querySelectorAll('.title-text');
     const descriptors = document.querySelector('.descriptors');
-    const nav = document.querySelector('.sticky-bar');
+    const nav = document.querySelector('.page-nav');
     const fade = (el, from, to, duration) =>
         el.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-out' }).finished;
 
@@ -293,6 +293,20 @@ async function revealCalmly() {
 
     nav.classList.remove('is-hidden');
     await fade(nav, 0, 1, 400);
+}
+
+// Arriving straight at another page (a link to #history, say): there's no mug to click
+// there, so skip the reveal and put the home screen in its revealed state right away
+function revealInstantly() {
+    if (revealed) return;
+    revealed = true;
+    mugClicked = true;
+    clearTimeout(hintTimer);
+    document.querySelector('.logo').removeAttribute('data-tooltip');
+    const [oldTitle, newTitle] = document.querySelectorAll('.title-text');
+    swapTitles(oldTitle, newTitle);
+    document.querySelector('.descriptors').classList.remove('is-hidden');
+    document.querySelector('.page-nav').classList.remove('is-hidden');
 }
 
 // The text writes itself in, the arrow draws itself from the text down to the mug, and the

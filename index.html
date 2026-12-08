@@ -8,10 +8,14 @@
 	<link rel="icon" type="image/x-icon" href="./assets/Logo-Filled.ico">
 	<script src="index.js"></script>
 	<script src="cursor.js"></script>
+	<script src="pages.js"></script>
 </head>
 
 <body>
-	<section class="page">
+	<!-- One screen per section; only the current one shows (pages.js), the address picks it
+	     (#info, #history, ...; none for home) -->
+	<main class="pages">
+	<section id="home" class="page is-current">
 		<div class="header">
 			<!-- Both titles share one grid cell, so the slot is always as wide as the wider one
 			     and the mug doesn't shift when they swap -->
@@ -41,14 +45,6 @@
 			</p>
 		</div>
 	</section>
-	<!-- Sits at the bottom of the first screen; hidden until the mug's reveal finishes -->
-	<nav class="sticky-bar is-hidden">
-		<!-- data-tooltip: text shown in the custom cursor's pill while hovering (placeholder copy) -->
-		<a href="#info" data-tooltip="Who I am">Info</a>
-		<a href="#history" data-tooltip="Where I've been">History</a>
-		<a href="#projects" data-tooltip="What I've made">Projects</a>
-		<a href="#contact" data-tooltip="Say hi">Contact</a>
-	</nav>
 	<section id="info" class="page">
 		test1
 	</section>
@@ -61,7 +57,42 @@
 	<section id="contact" class="page">
 		test4
 	</section>
-	<!-- Custom cursor (mouse only; see index.js):
+	</main>
+	<!-- Read out by screen readers when the page changes (pages.js) -->
+	<p id="page-announcer" class="visually-hidden" aria-live="polite"></p>
+	<!-- Along the bottom of every screen; hidden until the mug's reveal finishes.
+	     ← and → step to the neighbouring pages (pages.js points them there); the button between
+	     them names the page showing and opens the full list -->
+	<nav class="page-nav is-hidden" aria-label="Pages">
+		<a class="nav-arrow nav-prev" aria-label="Previous page">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 12H5M11 6l-6 6 6 6" />
+			</svg>
+		</a>
+		<div class="nav-menu">
+			<button type="button" class="nav-current" aria-expanded="false" aria-controls="nav-list" data-tooltip="All pages">
+				<span class="nav-current-label">Home</span>
+				<svg class="nav-current-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M6 15l6-6 6 6" />
+				</svg>
+			</button>
+			<!-- The pages, in order: also where pages.js gets each page's name.
+			     data-tooltip: text shown in the custom cursor's pill while hovering (placeholder copy) -->
+			<ul id="nav-list" class="nav-list" hidden>
+				<li><a href="#home" data-tooltip="Back to the start">Home</a></li>
+				<li><a href="#info" data-tooltip="Who I am">Info</a></li>
+				<li><a href="#history" data-tooltip="Where I've been">History</a></li>
+				<li><a href="#projects" data-tooltip="What I've made">Projects</a></li>
+				<li><a href="#contact" data-tooltip="Say hi">Contact</a></li>
+			</ul>
+		</div>
+		<a class="nav-arrow nav-next" aria-label="Next page">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M5 12h14M13 6l6 6-6 6" />
+			</svg>
+		</a>
+	</nav>
+	<!-- Custom cursor (mouse only; see cursor.js):
 	     a pointer whose base has a shallow notch (26% deep, sides opening at 127°) and rounded
 	     corners, drawn along +x then rotated 45° so it points up-left; the tip is the click point.
 	     The ball is a circle of radius 8.5 centred 27.55 along that axis, exactly 3.5 units clear
