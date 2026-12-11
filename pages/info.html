@@ -1,0 +1,41 @@
+<!-- The Info page's content. Not a page of its own: src/info.js loads it into
+     <section id="info"> in index.html. Styles: info.css.
+     Two rows, work then play. Each direct child of .info slides in separately when the page
+     changes (pages.js) -->
+<div class="info">
+	<button type="button" class="info-portrait" aria-pressed="false" data-tooltip="What's this?">
+		<!-- A small copy of the original photo, cropped so the eyes are a third of the way down -->
+		<img class="info-photo" src="./assets/Portrait-Small.jpg" width="1000" height="1000"
+			alt="Joe outdoors on a sunny day, with glasses, a curled moustache and a goatee">
+		<span class="visually-hidden">Dress Joe up</span>
+		<!-- Doodles: a wavy frame, drawn on hover, and a fancy outfit, drawn on when clicked.
+		     Each piece is drawn twice: a pale edge, then the line on top, so it shows up on any part
+		     of the photo. The frame comes last, to be in front of the suit -->
+		<svg class="info-doodle" viewBox="0 0 100 100" aria-hidden="true">
+			<g class="info-outfit">
+				<use href="./assets/Fancy-Outfit.svg#outfit" />
+				<use href="./assets/Fancy-Outfit.svg#outfit" />
+			</g>
+			<g class="info-frame">
+				<use href="./assets/Photo-Frame.svg#frame" />
+				<use href="./assets/Photo-Frame.svg#frame" />
+			</g>
+		</svg>
+	</button>
+	<div class="info-text">
+		<h2 class="info-title">Some facts about me.</h2>
+		<p class="info-lead">I'm a Software Engineer with 6+ years of experience building scalable full-stack
+			systems in .NET and React.</p>
+		<p>Proven track record modernizing legacy platforms, leading accessibility and security
+			initiatives, and delivering high-impact features that drive multimillion-dollar contracts.
+			Adept at architectural design, cross-team collaboration, and mentoring developers to raise
+			engineering standards.</p>
+	</div>
+	<p class="info-play">When I am not engaging in technical wizardry at work, I am at home engaging
+		with actual wizards! I love a good tabletop game, and will often run my own sessions; I am
+		always eager to build new worlds for my friends to explore. Running a game can take a lot of
+		preparation, and improvisation when the players inevitably circumvent that prep work with
+		in-game actions I could have never predicted. It is all worth it though, because narratives that
+		you build with people you are close to are richer than any fantasy novel you could pull off the
+		shelves.</p>
+</div>

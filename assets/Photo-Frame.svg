@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 110 110">
+	<!-- The wavy frame around the photo on the Info page. The photo fills 0 0 to 100 100. It's one
+	     thick line in two halves, both starting at the top middle. Its colour and thickness come
+	     from info.css. pathLength="1" lets it "draw" each half without measuring it -->
+	<g id="frame" fill="none" stroke-linecap="round">
+		<path pathLength="1" d="M50 -.5 C57 -.5 61 3 69 3 C76 3 78 -.5 85 -.5 C94 -.5 100.5 6 100.5 15 C100.5 22 97 24 97 31 C97 39 100.5 43 100.5 50 C100.5 57 97 61 97 69 C97 76 100.5 78 100.5 85 C100.5 94 94 100.5 85 100.5 C78 100.5 76 97 69 97 C61 97 57 100.5 50 100.5" />
+		<path pathLength="1" d="M50 -.5 C43 -.5 39 3 31 3 C24 3 22 -.5 15 -.5 C6 -.5 -.5 6 -.5 15 C-.5 22 3 24 3 31 C3 39 -.5 43 -.5 50 C-.5 57 3 61 3 69 C3 76 -.5 78 -.5 85 C-.5 94 6 100.5 15 100.5 C22 100.5 24 97 31 97 C39 97 43 100.5 50 100.5" />
+	</g>
+</svg>

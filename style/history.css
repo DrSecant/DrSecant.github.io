@@ -194,9 +194,11 @@
 }
 
 /* Cards wait off to their side, then slide in, overshoot a touch and settle, like the pages do.
-   history.js decides when */
+   history.js decides when. (Invisible while they wait: during a page change the whole timeline is
+   off to one side as well, which would put some of them in the middle of the screen) */
 .is-waiting .timeline-card {
     translate: var(--from) 0;
+    opacity: 0;
 }
 
 .is-arriving .timeline-card {
@@ -269,7 +271,6 @@
     /* the cards fade in where they are */
     .is-waiting .timeline-card {
         translate: none;
-        opacity: 0;
     }
 
     .is-arriving .timeline-card {
