@@ -1,0 +1,49 @@
+<!-- The Projects page's content. Not a page of its own: src/projects.js loads it into
+     <section id="projects"> in index.html. Styles: projects.css.
+     To add a project, copy a whole <article>. To add a picture, copy a <figure>: the carousel's
+     arrows and dots are made to match (projects.js). Pictures should all be the same shape -->
+<div class="projects">
+	<article class="project">
+		<h2 class="project-title">Redistricting Web App</h2>
+		<!-- (the carousel comes before the text so that the text can wrap round it) -->
+		<div class="carousel" role="group" aria-roledescription="carousel" aria-label="Pictures of the Redistricting Web App">
+			<div class="carousel-track" tabindex="0" role="group" aria-label="Pictures: left and right arrow keys move between them">
+				<figure>
+					<img src="./assets/redistricting/Map.jpg" width="1600" height="1000" fetchpriority="low"
+						alt="A map of North America with every US state shaded purple, and a list for choosing a state">
+					<figcaption>Pick a state from the map or the list.</figcaption>
+				</figure>
+				<figure>
+					<img src="./assets/redistricting/Compactness.jpg" width="1600" height="1000" fetchpriority="low"
+						alt="The map zoomed in on Wisconsin, beside a panel set to 8 districts with sliders for two measures of compactness">
+					<figcaption>Choose how many districts to draw and how much compactness matters.</figcaption>
+				</figure>
+				<figure>
+					<img src="./assets/redistricting/Majority-Minority.jpg" width="1600" height="1000" fetchpriority="low"
+						alt="The same panel with its majority-minority section open, showing minimum and maximum percentage sliders">
+					<figcaption>Set the range for majority-minority districts.</figcaption>
+				</figure>
+				<figure>
+					<img src="./assets/redistricting/Login.jpg" width="1600" height="1000" fetchpriority="low"
+						alt="A login box over the map, with a button to continue as a guest">
+					<figcaption>Log in, or carry on as a guest.</figcaption>
+				</figure>
+			</div>
+			<!-- (the maps in the pictures have to be credited) -->
+			<p class="carousel-credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+		</div>
+		<div class="project-text">
+			<p class="project-lead">My thesis project for Software Design at Stony Brook: a web app for
+				drawing fairer voting districts.</p>
+			<p>Users pick a state on an interactive map. From there they can swap between the state and county view.
+				They then decide how many districts to draw and how much each measure of fairness should count.
+				I built the entire interface, using AngularJS, Angular Material and Leaflet.</p>
+			<p>The heart of the app is the simulated annealing algorithm that my team and I developed. It starts by selecting counties to form initial districts.
+				It makes small changes to a map of districts, over and over, and an acceptance probability formula decides which ones to keep. The merging decisions 
+				start more random, and rely more and more on the fairness measures as it goes.</p>
+			<p>To minimize gerrymandering, that formula drew on five key factors:
+				<b>compactness</b> (districts shouldn't be oddly shaped), <b>contiguity</b> (districts shouldn't be disconnected), <b>population equality</b>, <b>partisan fairness</b> (districts 
+				should generally reflect the political makeup of the state), and <b>majority-minority representation</b> (ensuring minority groups have fair representation in districts).</p>
+		</div>
+	</article>
+</div>

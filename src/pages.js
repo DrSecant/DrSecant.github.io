@@ -96,14 +96,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isOpen() && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget) closeMenu();
     });
 
-    // ---- The slide ----
+    // ---- Page transitions ----
     // Going forward, the page you're on slides off to the left and the next one slides in from
     // the right (the other way going back). Neither page moves as one block: its pieces go one
     // after another, the first leading and the rest trailing behind. The outgoing pieces wind
     // back a touch before whooshing off; the incoming ones lean into their travel, overshoot
     // and settle. A jump of more than one page (from the list) is quicker and blurred.
-    const OUT = 420, IN = 620;     // each piece's own slide (ms)
-    const OUT_STAGGER = 45, IN_STAGGER = 60, IN_DELAY = 140;
+    // The new page only sets off as the last of the old one clears the screen, so the two never
+    // cross and their text can't overlap.
+    const OUT = 340, IN = 580;     // each piece's own slide (ms)
+    const OUT_SPREAD = 70;         // from the first outgoing piece setting off to the last, however many
+    const IN_STAGGER = 60;         // between one incoming piece and the next
+    const HANDOVER = 50;           // how long before the old page is quite gone the new one sets off
     const WHOOSH = 'cubic-bezier(0.55, 0, 0.75, 0.05)';      // speeding up as it leaves
     const ARRIVE = 'cubic-bezier(0.2, 0.75, 0.3, 1)';        // braking hard as it arrives
 
@@ -142,21 +146,28 @@ document.addEventListener('DOMContentLoaded', () => {
     function whoosh(from, to, direction, jump) {
         const speed = jump ? 0.75 : 1;
         const away = `${-direction * 110}vw`, enter = `${direction * 110}vw`;
-        const lean = `${direction * 10}deg`; // tops lead the way
+        // tops lead the way (but not on something very tall, like the timeline, or a long text on a
+        // phone: its ends would lean so far over that they'd show too soon)
+        const tooTall = Math.min(window.innerWidth, window.innerHeight);
+        const leanOf = piece => (piece.offsetHeight > tooTall ? 0 : direction);
         // motion blur for a jump only (otherwise filter is left alone, so the mug keeps its shadow)
         const blur = px => (jump ? { filter: `blur(${px}px)` } : {});
 
-        const outgoing = piecesOf(from).map((piece, i) => piece.animate([
+        const leaving = piecesOf(from);
+        const outStagger = OUT_SPREAD / Math.max(1, leaving.length - 1);
+        const inDelay = OUT + (leaving.length > 1 ? OUT_SPREAD : 0) - HANDOVER;
+
+        const outgoing = leaving.map((piece, i) => piece.animate([
             { translate: '0 0', ...blur(0), easing: 'ease-out' },
             { translate: `${direction * 14}px 0`, ...blur(0), offset: 0.22, easing: WHOOSH }, // wind-up
             { translate: `${away} 0`, ...blur(6) },
-        ], { duration: OUT * speed, delay: i * OUT_STAGGER * speed, fill: 'forwards' }));
+        ], { duration: OUT * speed, delay: i * outStagger * speed, fill: 'forwards' }));
 
         const incoming = piecesOf(to).map((piece, i) => piece.animate([
-            { translate: `${enter} 0`, transform: `skewX(${lean})`, ...blur(6), easing: ARRIVE },
-            { translate: `${-direction * 16}px 0`, transform: `skewX(${-direction * 3}deg)`, ...blur(0), offset: 0.7, easing: 'ease-in-out' }, // overshoot
+            { translate: `${enter} 0`, transform: `skewX(${leanOf(piece) * 10}deg)`, ...blur(6), easing: ARRIVE },
+            { translate: `${-direction * 16}px 0`, transform: `skewX(${-leanOf(piece) * 3}deg)`, ...blur(0), offset: 0.7, easing: 'ease-in-out' }, // overshoot
             { translate: '0 0', transform: 'skewX(0deg)', ...blur(0) },
-        ], { duration: IN * speed, delay: (IN_DELAY + i * IN_STAGGER) * speed, fill: 'backwards' }));
+        ], { duration: IN * speed, delay: (inDelay + i * IN_STAGGER) * speed, fill: 'backwards' }));
 
         return { outgoing, incoming };
     }
@@ -254,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('popstate', followAddress);
     window.addEventListener('hashchange', followAddress);
 
-    // ---- Other ways to move: keyboard arrows and swiping ----
+    // ---- Accessibility and Mobile Page Navigation ----
     // Both only once the bar is showing (after the mug's reveal), like the arrows they stand in for
     const navReady = () => !document.querySelector('.page-nav').classList.contains('is-hidden');
     const step = direction => goTo(neighbour(current, direction), direction);
@@ -277,7 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const pagesBox = document.querySelector('.pages');
     pagesBox.addEventListener('pointerdown', event => {
-        swipeStart = event.pointerType === 'touch' && event.isPrimary
+        // this behavior is overridden inside carousels (see: projects.js)
+        swipeStart = event.pointerType === 'touch' && event.isPrimary && !event.target.closest('.carousel-track')
             ? { x: event.clientX, y: event.clientY, t: event.timeStamp }
             : null;
     });

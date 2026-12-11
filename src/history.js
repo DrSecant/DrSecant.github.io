@@ -110,7 +110,7 @@ const navSpace = page => parseFloat(getComputedStyle(page).paddingBottom);
 // (The movement itself, or the fade for reduced motion, is in history.css)
 const ARRIVE_AT = 72;      // px: how far a card's top is above the nav bar's space when it sets off
 const ARRIVE_STAGGER = 110; // ms between cards that set off together
-const PAGE_SLIDE = 450;    // ms: lets the page itself slide in first
+const PAGE_SLIDE = 660;    // ms: lets the old page leave and this one slide in first (see pages.js)
 
 function addEntrances(page) {
     const entries = [...page.querySelectorAll('.timeline-entry')];

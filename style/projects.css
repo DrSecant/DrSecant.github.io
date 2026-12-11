@@ -1,0 +1,220 @@
+/* ---------- Projects page ----------
+   Markup: pages/projects.html. Behaviour: src/projects.js.
+   Colours come from the variables in style.css. */
+
+.projects {
+    display: grid;
+    gap: 4rem; /* between projects */
+    width: 100%;
+    max-width: 72rem;
+    padding-block: 1.5rem;
+}
+
+/* The title across the top, then the pictures on the right with the description wrapping round
+   them: beside them first, then underneath at full width if there's enough of it */
+.project {
+    --lead-size: clamp(1.15rem, 2vw, 1.4rem);
+    --text-gap: 0.9rem; /* between paragraphs */
+
+    /* as wide as the pictures can be and still leave room, in a short window, for the title above
+       them and the arrows below (about 15rem in all). They're 1.6 times as wide as they're tall */
+    --fits-height: max(24rem, (100vh - var(--nav-space) - 15rem) * 1.6);
+
+    display: flow-root; /* always at least as tall as the pictures */
+}
+
+.project-title {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.75rem, 4.5vw, 3rem);
+    line-height: 1.15;
+}
+
+.project .carousel {
+    float: right;
+    width: min(58%, var(--fits-height));
+    /* (down a touch, to be level with the tops of the letters rather than the space above them) */
+    margin: calc(var(--lead-size) * 0.34) 0 var(--text-gap) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.project-text p {
+    margin: 0;
+    font-size: clamp(1rem, 1.6vw, 1.1rem);
+    line-height: 1.55;
+    text-wrap: pretty; /* no single word left alone on the last line */
+}
+
+.project-text p + p {
+    margin-top: var(--text-gap);
+}
+
+/* The first sentence stands out, for anyone who only reads that far */
+.project-text .project-lead {
+    font-size: var(--lead-size);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* (kept on one line rather than split at its hyphen) */
+.project-term {
+    white-space: nowrap;
+}
+
+/* ---------- Carousel ---------- */
+
+/* A strip of pictures, each as wide as the strip, that always comes to rest on one of them */
+.carousel-track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    touch-action: pan-x pan-y pinch-zoom; /* (.pages keeps sideways swipes for itself everywhere else) */
+    border-radius: 1rem;
+}
+
+/* At either end, only swipes towards more pictures are the browser's to handle. Otherwise some
+   browsers take a swipe past the end to mean "back", and leave the site */
+.carousel-track[data-end="first"] {
+    touch-action: pan-right pan-y pinch-zoom;
+}
+
+.carousel-track[data-end="last"] {
+    touch-action: pan-left pan-y pinch-zoom;
+}
+
+.carousel-track figure {
+    flex: 0 0 100%;
+    margin: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always; /* one swipe, one picture */
+}
+
+.carousel-track img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 1rem;
+}
+
+.carousel-track figcaption {
+    padding: 0.6rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.carousel :focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: 3px;
+}
+
+/* ← ● ○ ○ → */
+.carousel-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.carousel-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    aspect-ratio: 1;
+    margin-inline: 0.5rem;
+    padding: 0;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-primary);
+    cursor: pointer;
+    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.15s, color 0.15s;
+}
+
+.carousel-arrow svg {
+    width: 55%;
+}
+
+.carousel-arrow:active {
+    scale: 0.9;
+}
+
+/* (the button is bigger than the dot drawn in it, to be easier to hit) */
+.carousel-dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-primary);
+    cursor: pointer;
+}
+
+.carousel-dot::before {
+    content: "";
+    box-sizing: border-box;
+    width: 0.8rem;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    transition: background-color 0.15s, scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.carousel-dot[aria-current]::before {
+    background-color: currentColor;
+    scale: 1.2;
+}
+
+/* (only with a mouse: on a touch screen, a tap would leave it looking hovered) */
+@media (hover: hover) {
+    .carousel-arrow:hover {
+        background-color: var(--color-primary);
+        color: var(--color-bg-primary);
+    }
+
+    .carousel-dot:hover:not([aria-current])::before {
+        background-color: color-mix(in srgb, var(--color-secondary) 60%, transparent);
+    }
+}
+
+.carousel-credit {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.carousel-credit a {
+    color: inherit;
+}
+
+/* Phones and narrow windows: everything in one column, the pictures after the text */
+@media (max-width: 800px) {
+    .project {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        width: min(100%, 40rem);
+        margin-inline: auto;
+    }
+
+    .project-title {
+        margin: 0;
+    }
+
+    .project .carousel {
+        order: 1;
+        width: 100%;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carousel-arrow,
+    .carousel-dot::before {
+        transition: none;
+    }
+}
