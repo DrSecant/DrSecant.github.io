@@ -1,0 +1,78 @@
+<!-- The History page's content. Not a page of its own: src/history.js loads it into
+     <section id="history"> in index.html. Styles: history.css.
+     Entries go in order of when they started, oldest first, and alternate sides by themselves.
+     data-start (year-month) decides how far down the line an entry sits. Stony Brook's are
+     only known to the year, so those months are estimates.
+     Classes on an entry:
+       is-college   a college milestone rather than a job (lighter dot)
+       in-college   the line from here to the next entry is in the college years (soft band) -->
+<div class="history">
+	<h2 class="history-title">Where I've been</h2>
+	<div class="timeline-track">
+		<ol class="timeline">
+			<li class="timeline-entry is-college in-college" data-start="2015-07">
+				<div class="timeline-card">
+					<p class="timeline-dates">2015 – 2019</p>
+					<h3>Stony Brook University</h3>
+					<p>Bachelor of Applied Science, Computer Science</p>
+					<p class="timeline-place">College of Engineering and Applied Sciences</p>
+				</div>
+			</li>
+			<li class="timeline-entry in-college" data-start="2015-09">
+				<div class="timeline-card">
+					<p class="timeline-dates">Sep 2015 – Aug 2016</p>
+					<h3>Service Desk Engineer</h3>
+					<p>Cowen Group, Inc.</p>
+					<p class="timeline-place">New York City Metropolitan Area</p>
+				</div>
+			</li>
+			<li class="timeline-entry in-college" data-start="2017-03">
+				<div class="timeline-card">
+					<p class="timeline-dates">Mar 2017 – Mar 2018</p>
+					<h3>Coding Instructor</h3>
+					<p>Sylvan Learning Center</p>
+					<p class="timeline-place">Port Washington, NY</p>
+				</div>
+			</li>
+			<li class="timeline-entry in-college" data-start="2018-03">
+				<div class="timeline-card">
+					<p class="timeline-dates">Mar 2018 – Jan 2020</p>
+					<h3>Code Coach</h3>
+					<p>The Coder School</p>
+					<p class="timeline-place">Syosset, NY</p>
+				</div>
+			</li>
+			<li class="timeline-entry is-college" data-start="2019-05">
+				<div class="timeline-card">
+					<p class="timeline-dates">2019</p>
+					<h3>Graduated from Stony Brook</h3>
+				</div>
+			</li>
+			<li class="timeline-entry" data-start="2020-01">
+				<div class="timeline-card">
+					<p class="timeline-dates">Jan 2020 – Oct 2022</p>
+					<h3>Software Engineer</h3>
+					<p>Applied Visions, Inc.</p>
+					<p class="timeline-place">Northport, NY</p>
+				</div>
+			</li>
+			<li class="timeline-entry" data-start="2022-11">
+				<div class="timeline-card">
+					<p class="timeline-dates">Nov 2022 – Jul 2026</p>
+					<h3>Professional Application Developer</h3>
+					<p>Gainwell Technologies</p>
+				</div>
+			</li>
+			<li class="timeline-entry" data-start="2026-07">
+				<div class="timeline-card">
+					<p class="timeline-dates">Jul 2026 – Present</p>
+					<h3>Senior Professional Application Developer</h3>
+					<p>Gainwell Technologies</p>
+				</div>
+			</li>
+		</ol>
+		<!-- This page's scrollbar: travels down the line as the page scrolls, and can be dragged.
+		     (Hidden from screen readers and the keyboard, which scroll the page directly) -->
+		<div class="timeline-ring" aria-hidden="true" data-tooltip="Drag me!"></div>
+	</div>
+</div>

@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTooltip(document.elementFromPoint(pointer.x, pointer.y));
         update();
     }
-    window.addEventListener('scroll', recheck, { passive: true });
+    window.addEventListener('scroll', recheck, { passive: true, capture: true }); // (capture: pages scroll on their own)
     window.addEventListener('resize', recheck);
     document.addEventListener('click', () => requestAnimationFrame(recheck));
     // ...and a tooltip can be reworded while the mouse rests on it (the Contact page's send

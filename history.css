@@ -1,0 +1,283 @@
+/* ---------- History page ----------
+   Markup: pages/history.html. Behaviour: src/history.js.
+   Colours come from the variables in style.css. */
+
+/* The circle on the line takes the scrollbar's place */
+#history {
+    scrollbar-width: none;
+}
+
+#history::-webkit-scrollbar {
+    display: none; /* (older Safari) */
+}
+
+/* Reached with the keyboard, to scroll it */
+#history:focus-visible {
+    outline: 3px solid var(--color-secondary);
+    outline-offset: -6px;
+    border-radius: 1rem;
+}
+
+.history {
+    --rail: 5rem;       /* the column the line runs down */
+    --line-at: 50%;     /* the middle of the line, from the timeline's left edge */
+    --line-width: 3px;
+    --dot-size: 1rem;
+    --band-width: 2rem; /* around the line during the college years */
+    --month: 1.1rem;    /* how much of the line a month takes up */
+    --dot-at: 2rem;     /* how far down its card an entry's dot is */
+
+    width: min(100%, 60rem);
+    padding-block: clamp(1.5rem, 6vh, 4rem);
+}
+
+.history-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    line-height: 1.15;
+    text-align: center;
+}
+
+.timeline-track {
+    position: relative;
+    margin-top: clamp(1.5rem, 5vh, 3rem);
+}
+
+.timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Card | line | card, with the card on alternating sides. Each entry is as tall as the time until
+   the next one (--months, from history.js), so the dots are spaced to scale. A card taller than
+   that just hangs below: the next one is on the other side */
+.timeline-entry {
+    --band: color-mix(in srgb, var(--color-secondary) 28%, var(--color-bg-primary));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--rail) minmax(0, 1fr);
+    align-items: start;
+    position: relative;
+    height: calc(var(--months) * var(--month));
+}
+
+.timeline-entry:last-child {
+    height: auto;
+}
+
+/* The line from this entry's dot to the next one's */
+.timeline-entry::before {
+    content: "";
+    position: absolute;
+    top: var(--dot-at);
+    left: var(--line-at);
+    width: var(--line-width);
+    height: 100%;
+    translate: -50% 0;
+    background-color: var(--color-secondary);
+}
+
+/* From the last one it runs on to today, fading out: to be continued */
+.timeline-entry:last-child::before {
+    height: calc(var(--months) * var(--month) + 2rem);
+    background: linear-gradient(var(--color-secondary), transparent);
+}
+
+/* The college years: the line runs down the middle of a soft band, so the jobs held along the
+   way sit inside it... */
+.timeline-entry.in-college::before {
+    width: var(--band-width);
+    background: linear-gradient(var(--color-secondary), var(--color-secondary))
+        bottom / var(--line-width) 100% no-repeat var(--band);
+}
+
+/* ...which starts and stops with a rounded end around a college dot */
+.timeline-entry.in-college:not(.in-college + .in-college)::before {
+    top: calc(var(--dot-at) - var(--band-width) / 2);
+    height: calc(100% + var(--band-width) / 2);
+    background-size: var(--line-width) calc(100% - var(--band-width) / 2);
+    border-radius: var(--band-width) var(--band-width) 0 0;
+}
+
+.timeline-entry.in-college:has(+ :not(.in-college))::before {
+    height: calc(100% + var(--band-width) / 2);
+    border-radius: 0 0 var(--band-width) var(--band-width);
+}
+
+/* The entry's dot */
+.timeline-entry::after {
+    content: "";
+    position: absolute;
+    top: var(--dot-at);
+    left: var(--line-at);
+    width: var(--dot-size);
+    height: var(--dot-size);
+    translate: -50% -50%;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+}
+
+.timeline-entry.is-college::after {
+    background-color: var(--color-secondary);
+}
+
+/* The start of each year, marked on the line (added by history.js) */
+.timeline-year {
+    position: absolute;
+    top: calc(var(--dot-at) + var(--along) * 100%);
+    left: var(--line-at);
+    translate: -50% -50%;
+    padding: 0.15rem 0;
+    background-color: var(--color-bg-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.in-college > .timeline-year {
+    background-color: var(--band);
+}
+
+/* The hollow circle that shows how far you've scrolled. history.js moves it down the line
+   (--ring-y) and marks it when it's around a dot */
+.timeline-ring {
+    --ring-size: 1.75rem;
+
+    /* placed just like the dots, so the browser rounds both to the same pixels */
+    position: absolute;
+    top: var(--ring-y, 0);
+    left: var(--line-at);
+    z-index: 1;
+    width: var(--ring-size);
+    height: var(--ring-size);
+    translate: -50% -50%;
+    border: 3px solid var(--color-primary);
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none; /* a finger on it drags it, rather than scrolling the page */
+    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* easier to grab than it looks */
+.timeline-ring::before {
+    content: "";
+    position: absolute;
+    inset: -0.6rem;
+    border-radius: 50%;
+}
+
+.timeline-ring:is(.is-on-dot, :hover, .is-dragging) {
+    scale: 1.2;
+}
+
+.timeline-ring.is-dragging {
+    cursor: grabbing;
+}
+
+.timeline-card {
+    --from: -60vw; /* where it comes in from: off the left side */
+
+    grid-column: 1;
+    justify-self: end;
+    max-width: 27rem;
+    padding: 0.9rem 1.15rem;
+    border-radius: 0.9rem;
+    background-color: color-mix(in srgb, white 55%, var(--color-bg-primary));
+}
+
+.timeline-entry:nth-child(even) .timeline-card {
+    --from: 60vw;
+
+    grid-column: 3;
+    justify-self: start;
+}
+
+/* Cards wait off to their side, then slide in, overshoot a touch and settle, like the pages do.
+   history.js decides when */
+.is-waiting .timeline-card {
+    translate: var(--from) 0;
+}
+
+.is-arriving .timeline-card {
+    animation: card-arrive 0.75s var(--wait, 0ms) backwards;
+}
+
+@keyframes card-arrive {
+    from { translate: var(--from) 0; animation-timing-function: cubic-bezier(0.2, 0.75, 0.3, 1); }
+    70% { translate: calc(var(--from) * -0.015) 0; animation-timing-function: ease-in-out; }
+    to { translate: 0 0; }
+}
+
+.timeline-card :is(h3, p) {
+    margin: 0;
+}
+
+.timeline-card h3 {
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    line-height: 1.25;
+    text-wrap: balance;
+}
+
+.timeline-card p {
+    font-size: 1rem;
+}
+
+.timeline-card .timeline-dates {
+    margin-bottom: 0.15rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.timeline-card .timeline-place {
+    font-size: 0.9rem;
+    color: color-mix(in srgb, var(--color-primary) 80%, transparent);
+}
+
+/* Phones: the line moves to the left edge, and every card sits to its right with room to read */
+@media (max-width: 720px) {
+    .history {
+        --rail: 3rem;
+        --band-width: 1.8rem;
+        --month: 0.7rem;
+        --line-at: calc(var(--rail) / 2 - 0.25rem);
+    }
+
+    .timeline-entry {
+        grid-template-columns: var(--rail) minmax(0, 1fr);
+        /* with every card on one side, close neighbours need pushing apart to fit */
+        height: auto;
+        min-height: calc(var(--months) * var(--month));
+        padding-bottom: 1.5rem;
+    }
+
+    .timeline-entry .timeline-card,
+    .timeline-entry:nth-child(even) .timeline-card {
+        --from: 100vw; /* (all on the right here, so that's the side they come from) */
+
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .timeline-ring {
+        transition: none;
+    }
+
+    /* the cards fade in where they are */
+    .is-waiting .timeline-card {
+        translate: none;
+        opacity: 0;
+    }
+
+    .is-arriving .timeline-card {
+        animation-name: card-fade;
+        animation-timing-function: ease-out;
+    }
+
+    @keyframes card-fade {
+        from { opacity: 0; }
+    }
+}

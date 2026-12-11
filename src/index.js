@@ -290,23 +290,18 @@ function revealDescriptors() {
     return Promise.all([...spins, ...grows]);
 }
 
-// The bar's pieces (←, the page name, →) rise up from below the bottom of the screen one
-// after another, overshoot a little and settle, like they were bumped up by the landing.
+// The bar pops up from below the bottom of the screen in one piece, overshoots a little and
+// settles, like it was bumped up by the landing.
 function revealNav() {
     const nav = document.querySelector('.page-nav');
-    const pieces = [...nav.children];
 
     nav.classList.remove('is-hidden');
 
-    return Promise.all(pieces.map((piece, i) => piece.animate([
+    return nav.animate([
         { translate: '0 150%', opacity: 0, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
         { translate: '0 -12%', opacity: 1, offset: 0.7, easing: 'ease-in-out' },
         { translate: '0 0', opacity: 1 },
-    ], {
-        duration: 600,
-        delay: i * 90,
-        fill: 'backwards',
-    }).finished));
+    ], { duration: 600 }).finished;
 }
 
 // Reduced-motion version of the whole reveal: nothing moves, each piece just fades in turn

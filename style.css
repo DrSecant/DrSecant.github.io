@@ -3,7 +3,7 @@
     --color-secondary: #a167a5;
     --color-bg-primary: #e8d7f1;
 
-    --nav-height: 10vh;
+    --nav-space: max(10vh, 4rem); /* kept clear for the nav bar at the bottom of every page */
 
     /* Fluid sizes: scale with the viewport between a mobile floor and the desktop size */
     /* 8vw keeps "Have you met Joe?" plus the mug on one line wherever there's room;
@@ -20,8 +20,9 @@
     box-sizing: border-box;
 }
 
-/* The page never scrolls as a whole: it's one screen of pages above the nav bar */
+/* The page never scrolls as a whole: it's one screen of pages, with the nav bar floating over them */
 body {
+    position: relative; /* the nav bar is placed from its bottom edge */
     height: 100svh;
     display: flex;
     flex-direction: column;
@@ -272,6 +273,9 @@ body {
     justify-content: center;
     align-items: safe center; /* (safe: a page taller than the screen starts at its top) */
     padding-inline: 1rem;
+    /* pages run on behind the nav bar, but what's on them starts and ends clear of it */
+    padding-bottom: var(--nav-space);
+    scroll-padding-bottom: var(--nav-space);
 }
 
 /* (a page that's sliding away stays visible until it's gone) */
@@ -297,22 +301,32 @@ body {
 }
 
 /* ---------- Page navigation (the bar along the bottom) ----------
-   ← [ Page name ˄ ] →, centred. The name opens a list of every page, popping up above it */
+   ← [ Page name ˄ ] →, in a pill that floats over the page. The name opens a list of every
+   page, popping up above it */
 .page-nav {
-    flex: none;
-    height: var(--nav-height);
-    min-height: 4rem;
+    --arrow-size: clamp(2.75rem, 6vw, 3.5rem);
+    --pill-height: clamp(3.5rem, 7.5vw, 4.5rem);
+
+    position: absolute;
+    /* in the middle of the space the pages leave for it, but never right against the edge */
+    bottom: max(0.5rem, (var(--nav-space) - var(--pill-height)) / 2);
+    inset-inline: 0;
+    z-index: 3; /* over the page, and so is the open list */
+    width: fit-content;
+    height: var(--pill-height);
+    margin-inline: auto;
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap: clamp(0.75rem, 4vw, 2.5rem);
-    padding-inline: 1rem;
-    position: relative;
-    z-index: 3; /* the open list sits over the page above */
+    gap: clamp(0.5rem, 2vw, 1.25rem);
+    padding-inline: calc((var(--pill-height) - var(--arrow-size)) / 2); /* the arrows sit snugly in its round ends */
+    border-radius: 999px;
+    background-color: var(--color-primary); /* dark, like the list that pops up from it */
+    color: var(--color-bg-primary);
+    box-shadow: 0 0.25rem 1.25rem rgb(74 48 109 / 0.3);
 }
 
 .page-nav :focus-visible {
-    outline: 3px solid var(--color-secondary);
+    outline: 3px solid var(--color-bg-primary);
     outline-offset: 3px;
 }
 
@@ -320,12 +334,12 @@ body {
 .nav-arrow {
     display: grid;
     place-items: center;
-    width: clamp(2.75rem, 6vw, 3.5rem);
+    width: var(--arrow-size);
     aspect-ratio: 1;
     border: 2px solid currentColor;
     border-radius: 50%;
-    color: var(--color-secondary);
-    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.15s, color 0.15s;
+    color: var(--color-bg-primary);
+    transition: scale 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.15s;
 }
 
 .nav-arrow svg {
@@ -334,7 +348,6 @@ body {
 
 .nav-arrow:is(:hover, :focus-visible) {
     background-color: var(--color-secondary);
-    color: var(--color-bg-primary);
 }
 
 .nav-arrow:active {
@@ -354,7 +367,7 @@ body {
     border: 0;
     border-radius: 999px;
     background: none;
-    color: var(--color-primary);
+    color: inherit;
     font: inherit;
     font-size: clamp(1.2rem, 3.5vw, 2rem);
     font-weight: 600;
@@ -364,12 +377,16 @@ body {
 }
 
 .nav-current:is(:hover, :focus-visible, [aria-expanded="true"]) {
-    background-color: color-mix(in srgb, var(--color-secondary) 18%, transparent);
+    background-color: color-mix(in srgb, var(--color-secondary) 50%, transparent);
+}
+
+/* almost as tall as the bar: an outline around it would spill over the bar's edge and get lost */
+.nav-current:focus-visible {
+    outline-offset: -3px;
 }
 
 .nav-current-chevron {
     width: 0.8em;
-    color: var(--color-secondary);
     transition: rotate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
@@ -380,7 +397,7 @@ body {
 /* The list of pages: a dark card that pops up from the button (animated in pages.js) */
 .nav-list {
     position: absolute;
-    bottom: calc(100% + 0.6rem);
+    bottom: calc(100% + 1rem);
     left: 50%;
     translate: -50% 0;
     transform-origin: 50% 100%;
@@ -410,7 +427,6 @@ body {
 .nav-list a:is(:hover, :focus-visible) {
     background-color: var(--color-secondary);
     outline-offset: -3px;
-    outline-color: var(--color-bg-primary);
 }
 
 /* the page you're on: bold, with a small marker */
