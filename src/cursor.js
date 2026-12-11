@@ -194,6 +194,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', recheck, { passive: true });
     window.addEventListener('resize', recheck);
     document.addEventListener('click', () => requestAnimationFrame(recheck));
+    // ...and a tooltip can be reworded while the mouse rests on it (the Contact page's send
+    // button, as you type)
+    new MutationObserver(recheck).observe(document.body, { subtree: true, attributeFilter: ['data-tooltip'] });
 
     // Gone when the pointer leaves the window; it reappears on the next move back in
     root.addEventListener('mouseleave', () => {

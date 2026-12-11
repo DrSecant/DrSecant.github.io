@@ -5,10 +5,12 @@
 	<title>Joseph Pellegrino</title>
 	<link rel="stylesheet" href="style.css" type="text/css">
 	<link rel="stylesheet" href="cursor.css" type="text/css">
+	<link rel="stylesheet" href="contact.css" type="text/css">
 	<link rel="icon" type="image/x-icon" href="./assets/Logo-Filled.ico">
-	<script src="index.js"></script>
-	<script src="cursor.js"></script>
-	<script src="pages.js"></script>
+	<script src="src/index.js"></script>
+	<script src="src/cursor.js"></script>
+	<script src="src/pages.js"></script>
+	<script src="src/contact.js"></script>
 </head>
 
 <body>
@@ -25,14 +27,12 @@
 			</h1>
 			<!-- A real button, so keyboard and screen-reader users can trigger the reveal too -->
 			<button type="button" class="logo" aria-label="Meet Joe" data-tooltip="Click me!" onclick="clickLogo(this)"></button>
-			<!-- Nudge shown if the mug hasn't been clicked 10s after load (decorative: the button is already labelled) -->
+			<!-- Nudge shown if the mug hasn't been clicked 5s after load (decorative: the button is already labelled) -->
 			<div class="click-hint" aria-hidden="true">
 				<span class="click-hint-text">Click me!</span>
-				<svg class="click-hint-arrow" viewBox="0 0 100 80" fill="none" stroke="currentColor"
-					stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-					<!-- pathLength="1" lets the script "draw" each stroke without measuring it -->
-					<path class="click-hint-curl" pathLength="1" d="M10 8 C 40 0, 62 18, 47 34 C 34 47, 18 31, 35 22 C 55 12, 80 40, 82 72" />
-					<path class="click-hint-head" pathLength="1" d="M74 63 L82 73 L89 62" />
+				<svg class="click-hint-arrow" viewBox="0 0 100 80">
+					<use class="click-hint-curl" href="./assets/Click-Hint-Arrow.svg#curl" />
+					<use class="click-hint-head" href="./assets/Click-Hint-Arrow.svg#head" />
 				</svg>
 			</div>
 			<p class="descriptors is-hidden">
@@ -55,7 +55,7 @@
 		test3
 	</section>
 	<section id="contact" class="page">
-		test4
+		<!-- filled in from pages/contact.html (src/contact.js) -->
 	</section>
 	</main>
 	<!-- Read out by screen readers when the page changes (pages.js) -->
@@ -65,15 +65,15 @@
 	     them names the page showing and opens the full list -->
 	<nav class="page-nav is-hidden" aria-label="Pages">
 		<a class="nav-arrow nav-prev" aria-label="Previous page">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M19 12H5M11 6l-6 6 6 6" />
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<use href="./assets/Arrow-Left.svg#icon" />
 			</svg>
 		</a>
 		<div class="nav-menu">
 			<button type="button" class="nav-current" aria-expanded="false" aria-controls="nav-list" data-tooltip="All pages">
 				<span class="nav-current-label">Home</span>
-				<svg class="nav-current-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M6 15l6-6 6 6" />
+				<svg class="nav-current-chevron" viewBox="0 0 24 24" aria-hidden="true">
+					<use href="./assets/Chevron-Up.svg#icon" />
 				</svg>
 			</button>
 			<!-- The pages, in order: also where pages.js gets each page's name.
@@ -87,20 +87,19 @@
 			</ul>
 		</div>
 		<a class="nav-arrow nav-next" aria-label="Next page">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M5 12h14M13 6l6 6-6 6" />
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<use href="./assets/Arrow-Right.svg#icon" />
 			</svg>
 		</a>
 	</nav>
 	<!-- Custom cursor (mouse only; see cursor.js):
-	     a pointer whose base has a shallow notch (26% deep, sides opening at 127°) and rounded
-	     corners, drawn along +x then rotated 45° so it points up-left; the tip is the click point.
-	     The ball is a circle of radius 8.5 centred 27.55 along that axis, exactly 3.5 units clear
-	     of the notch's sides. It's an HTML element (not part of the SVG) so it can stretch
-	     sideways into a level pill that holds tooltip text. -->
+	     a pointer (drawn and described in assets/Cursor.svg) and a ball.
+	     The ball is a circle of radius 8.5 centred 27.55 along the pointer's axis, exactly 3.5
+	     units clear of the notch's sides. It's an HTML element (not part of the SVG) so it can
+	     stretch sideways into a level pill that holds tooltip text. -->
 	<div class="cursor" aria-hidden="true">
 		<svg class="cursor-pointer" width="40" height="40" viewBox="0 0 40 40">
-			<path class="cursor-arrow" transform="rotate(45)" d="M1.77 -0.93 L16.88 -8.83 Q19.1 -9.99 17.99 -7.75 L15.36 -2.44 A5.5 5.5 0 0 0 15.36 2.44 L17.99 7.75 Q19.1 9.99 16.88 8.83 L1.77 0.93 Q0 0 1.77 -0.93 Z" />
+			<use class="cursor-arrow" href="./assets/Cursor.svg#pointer" />
 		</svg>
 		<div class="cursor-ball"><span class="cursor-label"></span></div>
 	</div>

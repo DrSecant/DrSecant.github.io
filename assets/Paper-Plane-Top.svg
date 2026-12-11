@@ -1,0 +1,7 @@
+<svg id="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+	<!-- A paper airplane seen from above, nose to the right: two wings either side of the
+	     centre fold, which is fainter so it reads as the crease -->
+	<path d="M46 24 L4 6 L11 21 Z" />
+	<path d="M46 24 L4 42 L11 27 Z" />
+	<path d="M46 24 L11 21 L15 24 L11 27 Z" fill-opacity="0.55" />
+</svg>

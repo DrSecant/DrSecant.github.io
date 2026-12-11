@@ -1,0 +1,6 @@
+<svg id="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+	<!-- The same paper airplane seen from the side, nose to the right: the folded body hanging
+	     below (fainter, like the crease in the top view), and the near wing along the top -->
+	<path d="M46 22 L9 23 L15 35 Z" fill-opacity="0.65" />
+	<path d="M46 22 L2 14 L9 23 Z" />
+</svg>

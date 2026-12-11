@@ -16,7 +16,7 @@ html.has-custom-cursor * {
     --cursor-colour: var(--color-primary);
     --cursor-outline: var(--color-bg-primary); /* light edge so it stays visible over purple */
 
-    /* The triangle is drawn in the SVG in index.html (see the notes there).
+    /* The triangle is drawn in assets/Cursor.svg (see the notes there).
        Rounding the tip leaves its point 0.886 units back along the axis (0.627 across and
        0.627 down). Shift the drawing up-left by that much so the rounded tip still sits
        exactly on the click point */
@@ -51,9 +51,8 @@ html.has-custom-cursor * {
     /* turn around the rounded tip, which is the click point; the drawing itself is at 45deg */
     transform-origin: var(--tip-inset) var(--tip-inset);
     rotate: calc(var(--cursor-angle) - 45deg);
-}
 
-.cursor-pointer path {
+    /* The triangle inherits these: selectors here can't reach inside assets/Cursor.svg */
     fill: var(--cursor-colour);
     stroke: var(--cursor-outline);
     stroke-width: 3;            /* half sits under the fill: a 1.5px outline at scale 1 */
@@ -73,9 +72,11 @@ html.has-custom-cursor * {
     /* Centre 27.55 units along the axis from the sharp tip: 26.664 from the rounded tip */
     --ball-distance: calc(26.664px * var(--cursor-scale));
 
-    /* top-left corner placed on the round end's centre, then pulled back by translate */
+    /* top-left corner placed on the round end's centre, then pulled back by translate.
+       top is rounded to a whole pixel because browsers snap text to whole pixels: otherwise
+       the label sits 1px higher in the pill when the cursor has swung above the tip */
     position: absolute;
-    top: calc(var(--ball-distance) * sin(var(--cursor-angle)) - var(--ball-size) / 2);
+    top: round(calc(var(--ball-distance) * sin(var(--cursor-angle)) - var(--ball-size) / 2), 1px);
     left: calc(var(--ball-distance) * cos(var(--cursor-angle)));
     /* the round end's centre is half a ball in from the left, or from the right when flipped.
        % is the pill's own width, so this keeps up as the width animates */

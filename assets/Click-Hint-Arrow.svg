@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+	<!-- Two separate strokes, so index.js can draw one after the other.
+	     pathLength="1" lets it "draw" each stroke without measuring it -->
+	<path id="curl" pathLength="1" d="M10 8 C 40 0, 62 18, 47 34 C 34 47, 18 31, 35 22 C 55 12, 80 40, 82 72" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+	<path id="head" pathLength="1" d="M74 63 L82 73 L89 62" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

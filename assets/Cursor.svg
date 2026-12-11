@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+	<!-- A pointer whose base has a shallow notch (26% deep, sides opening at 127°) and rounded
+	     corners, drawn along +x then rotated 45° so it points up-left; the tip is the click point.
+	     No colours here: cursor.css sets the fill and outline -->
+	<path id="pointer" transform="rotate(45)" d="M1.77 -0.93 L16.88 -8.83 Q19.1 -9.99 17.99 -7.75 L15.36 -2.44 A5.5 5.5 0 0 0 15.36 2.44 L17.99 7.75 Q19.1 9.99 16.88 8.83 L1.77 0.93 Q0 0 1.77 -0.93 Z" />
+</svg>

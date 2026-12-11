@@ -1,0 +1,27 @@
+<!-- The Contact page's content. Not a page of its own: src/contact.js loads it into
+     <section id="contact"> in index.html. Styles: contact.css.
+     Each direct child of the form slides in separately when the page changes (pages.js).
+     novalidate: contact.js checks the fields itself, so the browser's own pop-ups stay away -->
+<form class="contact" novalidate>
+	<h2 class="contact-title">Feel free to reach out and say hello!</h2>
+	<input class="contact-field" name="email" type="email" required maxlength="254"
+		autocomplete="email" placeholder="you@example.com" aria-label="From (your email address)">
+	<textarea class="contact-field" name="message" required maxlength="5000" rows="6"
+		placeholder="Your message" aria-label="Message"></textarea>
+	<!-- aria-disabled rather than disabled, so it can still be hovered and focused to find out
+	     what's missing. contact.js keeps this, its tooltip and the hint below up to date -->
+	<button type="submit" class="contact-send" aria-label="Send message" aria-disabled="true"
+		aria-describedby="contact-hint">
+		<svg class="contact-plane" viewBox="0 0 48 48" aria-hidden="true">
+			<use href="./assets/Paper-Plane-Top.svg#icon" />
+		</svg>
+	</button>
+	<!-- How sending went: shown to everyone, and read out by screen readers -->
+	<p class="contact-result" role="status"></p>
+	<!-- The tooltip's words again, for anyone who doesn't get the custom cursor -->
+	<p id="contact-hint" class="contact-hint"></p>
+	<!-- A trap for spam bots, which fill in every field they find. People never see or reach it -->
+	<div class="visually-hidden" aria-hidden="true">
+		<input name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+	</div>
+</form>
